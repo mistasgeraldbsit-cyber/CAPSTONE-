@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLMun Smart Learning Analytics</title>
+  <link rel="icon" href="plmun-seal.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #12432d;
+      --navy-2: #07833f;
+      --blue: #30338b;
+      --sky: #edf5ef;
+      --orange: #e3c900;
+      --green: #00843d;
+      --red: #e51c2a;
+      --ink: #26382e;
+      --muted: #77847a;
+      --line: #e4ebe5;
+      --canvas: #f5f8f5;
+      --white: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+    #appShell[hidden], #loginScreen[hidden] { display: none !important; }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .login-screen {
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(227, 201, 0, .18), transparent 32%),
+        linear-gradient(135deg, #12432d, #07833f);
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: #fff;
+      border-radius: 14px;
+      padding: 34px;
+      box-shadow: 0 24px 70px rgba(4, 20, 34, .28);
+    }
+    .login-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 30px; }
+    .login-brand .brand-mark { color: var(--navy); border-color: var(--navy); flex: 0 0 auto; }
+    .login-brand .brand-name { color: var(--navy); }
+    .login-card h1 { margin: 0; font: 800 24px "Manrope", sans-serif; color: var(--navy); }
+    .login-intro { margin: 8px 0 23px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .login-form { display: grid; gap: 14px; }
+    .login-field { display: grid; gap: 6px; }
+    .login-field label { color: #647483; font-size: 11px; font-weight: 700; }
+    .login-field input {
+      width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 7px;
+      padding: 0 12px; outline-color: var(--blue); color: var(--ink); background: #fff; font-size: 13px;
+    }
+    .password-wrap { display: flex; gap: 7px; }
+    .password-wrap input { min-width: 0; flex: 1; }
+    .password-toggle { border: 1px solid var(--line); background: #fff; color: var(--blue); border-radius: 7px; padding: 0 10px; font-size: 10px; }
+    .login-submit { width: 100%; height: 42px; justify-content: center; font-size: 12px; margin-top: 2px; }
+    .login-error { min-height: 16px; color: var(--red); font-size: 11px; }
+    .demo-credentials {
+      margin-top: 18px; padding: 12px; background: #f3f7fa; border: 1px solid var(--line);
+      border-radius: 7px; color: #5f7080; font-size: 10px; line-height: 1.6;
+    }
+    .demo-credentials strong { color: var(--navy); }
+    .demo-warning { margin: 14px 0 0; color: #8895a1; font-size: 9px; line-height: 1.5; text-align: center; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--navy);
+      color: #fff;
+      padding: 25px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px 24px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      object-fit: cover;
+      background: #fff;
+      flex: 0 0 auto;
+    }
+    .login-brand .brand-mark { width: 48px; height: 48px; }
+
+    .brand-name { font-family: "Manrope", sans-serif; font-weight: 800; font-size: 17px; line-height: 1.05; }
+    .brand-name span { display: block; color: #c9e6d3; font-size: 9px; margin-top: 4px; letter-spacing: 1.2px; }
+
+    .nav { padding-top: 20px; display: grid; gap: 5px; }
+    .nav-item {
+      border: 0;
+      background: transparent;
+      color: #aebfd0;
+      width: 100%;
+      height: 44px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      text-align: left;
+      font-size: 13px;
+      transition: .2s;
+    }
+    .nav-item svg { width: 17px; height: 17px; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .nav-item.active { background: #006a36; color: #fff; box-shadow: inset 3px 0 0 #e3c900; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,.09);
+      padding: 18px 8px 0;
+    }
+    .academic-year { color: #91a6ba; font-size: 10px; text-transform: uppercase; letter-spacing: .8px; }
+    .year-value { font-size: 12px; margin-top: 5px; }
+
+    .main { min-width: 0; }
+    .topbar {
+      height: 72px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 34px;
+    }
+    .search {
+      width: min(400px, 42%);
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 12px;
+      background: #fafbfc;
+    }
+    .search svg { width: 15px; color: #9aa7b3; }
+    .search input { border: 0; outline: 0; background: transparent; width: 100%; color: var(--ink); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .icon-button {
+      width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%;
+      background: #fff; color: #788795; display: grid; place-items: center; position: relative;
+    }
+    .icon-button svg { width: 16px; }
+    .icon-button .dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); right: 7px; top: 7px; border: 1px solid #fff; }
+    .profile { display: flex; align-items: center; gap: 9px; border-left: 1px solid var(--line); padding-left: 13px; }
+    .profile-button {
+      border: 0;
+      border-left: 1px solid var(--line);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #e8f4ec; display: grid; place-items: center; color: var(--navy); font-weight: 700; font-size: 11px; }
+    .profile-text strong { display: block; font-size: 12px; }
+    .profile-text span { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+
+    .content { padding: 26px 34px 36px; max-width: 1380px; margin: 0 auto; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 21px; }
+    .page-heading h1 { margin: 0; font-family: "Manrope", sans-serif; font-size: 24px; letter-spacing: -.5px; }
+    .page-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .heading-actions { display: flex; gap: 8px; }
+    .btn {
+      height: 37px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+      padding: 0 12px; color: var(--ink); font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 7px;
+    }
+    .btn.primary { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+    .btn svg { width: 14px; height: 14px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    .stat-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 9px; min-height: 112px;
+      padding: 17px 18px; display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .stat-value { font-family: "Manrope", sans-serif; font-size: 27px; font-weight: 800; margin-top: 8px; color: var(--navy); }
+    .stat-change { margin-top: 7px; font-size: 10px; color: var(--green); }
+    .stat-change.warn { color: var(--orange); }
+    .stat-icon {
+      width: 36px; height: 36px; border-radius: 8px; background: var(--sky); color: var(--blue);
+      display: grid; place-items: center;
+    }
+    .stat-icon svg { width: 17px; height: 17px; }
+
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, .82fr); gap: 14px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 9px; min-width: 0; }
+    .card-head {
+      height: 54px; border-bottom: 1px solid var(--line); display: flex; align-items: center;
+      justify-content: space-between; padding: 0 18px;
+    }
+    .card-head h2 { margin: 0; font-family: "Manrope", sans-serif; font-size: 13px; }
+    .card-head select { border: 0; outline: 0; color: var(--muted); background: #fff; font-size: 10px; }
+
+    .chart-wrap { height: 264px; padding: 18px 18px 12px; }
+    .chart { height: 210px; position: relative; display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 7%; padding: 10px 8px 24px 36px; }
+    .grid-lines { position: absolute; inset: 10px 8px 24px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+    .grid-lines span { border-top: 1px solid #edf1f4; width: 100%; }
+    .y-labels { position: absolute; left: 0; top: 6px; bottom: 21px; display: flex; flex-direction: column; justify-content: space-between; color: #9aa5af; font-size: 9px; }
+    .bar-group { height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 5px; position: relative; z-index: 2; }
+    .bar { width: 11px; border-radius: 3px 3px 0 0; transition: height .4s ease; }
+    .bar.passed { background: var(--blue); }
+    .bar.at-risk { background: var(--orange); }
+    .month { position: absolute; bottom: -20px; color: #9aa5af; font-size: 9px; }
+
+    .distribution { height: 318px; }
+    .donut-area { height: 215px; display: grid; place-items: center; position: relative; }
+    .donut {
+      width: 142px; height: 142px; border-radius: 50%;
+      background: conic-gradient(var(--green) 0 36%, var(--blue) 36% 65%, var(--orange) 65% 82%, var(--red) 82% 100%);
+      display: grid; place-items: center;
+    }
+    .donut::before { content: ""; width: 92px; height: 92px; background: #fff; border-radius: 50%; position: absolute; }
+    .donut-center { position: relative; z-index: 2; text-align: center; }
+    .donut-center strong { display: block; font-family: "Manrope", sans-serif; font-size: 21px; color: var(--navy); }
+    .donut-center span { color: var(--muted); font-size: 9px; }
+    .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px; padding: 0 26px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; font-size: 10px; color: #6e7c89; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 2px; }
+
+    .bottom-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, .82fr); gap: 14px; margin-top: 14px; }
+    .table-card { overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th { height: 38px; background: #fafbfc; color: #9aa5af; font-size: 9px; text-transform: uppercase; letter-spacing: .4px; text-align: left; font-weight: 600; }
+    th, td { padding: 0 18px; }
+    td { height: 52px; border-top: 1px solid #eef1f3; font-size: 11px; }
+    .student { display: flex; align-items: center; gap: 9px; }
+    .mini-avatar { width: 29px; height: 29px; border-radius: 50%; background: #edf5ef; display: grid; place-items: center; color: var(--blue); font-size: 9px; font-weight: 700; }
+    .student strong { display: block; font-size: 11px; }
+    .student span { display: block; color: var(--muted); font-size: 9px; margin-top: 2px; }
+    .status { display: inline-flex; height: 21px; align-items: center; border-radius: 10px; padding: 0 8px; font-size: 9px; }
+    .status.high { background: #e8f4ec; color: #17613a; }
+    .status.watch { background: #fff9d6; color: #756400; }
+    .status.critical { background: #fbeaec; color: #a3202c; }
+
+    .activity { padding: 9px 18px 11px; }
+    .activity-row { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; min-height: 54px; border-bottom: 1px solid #f0f2f4; }
+    .activity-row:last-child { border-bottom: 0; }
+    .activity-icon { width: 30px; height: 30px; border-radius: 50%; background: #edf5ef; color: var(--blue); display: grid; place-items: center; }
+    .activity-icon svg { width: 13px; }
+    .activity-copy strong { display: block; font-size: 10px; }
+    .activity-copy span { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .activity-time { color: #a3adb6; font-size: 9px; }
+    .view[hidden] { display: none; }
+    .demo-note { color: var(--muted); font-size: 10px; margin: -10px 0 14px; }
+    .table-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .small-btn { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 5px 8px; color: var(--blue); font-size: 10px; }
+    .small-btn.delete { color: var(--red); }
+    .empty-state { padding: 24px; text-align: center; color: var(--muted); font-size: 12px; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    .info-card { padding: 18px; }
+    .info-card strong { display: block; font-family: "Manrope", sans-serif; font-size: 20px; color: var(--navy); margin-top: 7px; }
+    .info-card span { font-size: 11px; color: var(--muted); }
+    .plain-card { padding: 18px; margin-bottom: 14px; }
+    .plain-card h2 { font: 700 13px "Manrope", sans-serif; margin: 0 0 8px; }
+    .plain-card p { color: var(--muted); font-size: 11px; line-height: 1.6; margin: 0; }
+    .recommendation-card { padding: 18px; margin-bottom: 14px; }
+    .recommendation-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .recommendation-heading h2 { margin: 0; font: 700 13px "Manrope", sans-serif; }
+    .ai-badge { padding: 4px 7px; border-radius: 10px; background: #e8f4ec; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .4px; }
+    .recommendation-list { display: grid; gap: 10px; }
+    .recommendation-item { display: grid; grid-template-columns: 34px 1fr; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfb; }
+    .recommendation-avatar { width: 34px; height: 34px; border-radius: 50%; background: #e8f4ec; color: var(--navy); display: grid; place-items: center; font-size: 10px; font-weight: 700; }
+    .recommendation-copy strong { display: block; font-size: 11px; margin-bottom: 4px; }
+    .recommendation-copy p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .recommendation-copy .priority { display: inline-block; margin-top: 7px; color: var(--green); font-size: 9px; font-weight: 700; }
+    .recommendation-copy .priority.watch { color: #756400; }
+    .recommendation-copy .priority.critical { color: var(--red); }
+    .grade-guide { padding: 18px; margin-bottom: 14px; }
+    .grade-guide h2 { margin: 0 0 5px; font: 700 13px "Manrope", sans-serif; }
+    .grade-guide-description { margin: 0 0 14px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .grade-guide-table { width: 100%; border-collapse: collapse; }
+    .grade-guide-table th { text-align: left; }
+    .grade-guide-table td, .grade-guide-table th { height: 34px; padding: 0 12px; border: 1px solid var(--line); font-size: 10px; }
+    .grade-guide-table th { background: #edf5ef; color: var(--navy); }
+    .grade-guide-table td:first-child { font-weight: 700; color: var(--navy); }
+    .form-dialog { border: 0; border-radius: 10px; width: min(460px, calc(100vw - 28px)); padding: 0; box-shadow: 0 18px 60px rgba(13, 35, 54, .25); }
+    .form-dialog::backdrop { background: rgba(15, 34, 51, .48); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .dialog-head h2 { margin: 0; font: 700 16px "Manrope", sans-serif; }
+    .dialog-body { padding: 18px 20px 20px; display: grid; gap: 12px; }
+    .form-field { display: grid; gap: 5px; }
+    .form-field label { font-size: 10px; color: #647483; font-weight: 600; }
+    .form-field input, .form-field select { width: 100%; height: 37px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; outline-color: var(--blue); color: var(--ink); background: #fff; font-size: 12px; }
+    .assessment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .score-section { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 7px; }
+    .score-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .score-section-head strong { font-size: 11px; }
+    .score-section-head span { color: var(--muted); font-size: 9px; }
+    .score-row { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 30px; align-items: center; gap: 6px; }
+    .score-row input { min-width: 0; }
+    .score-row span { text-align: center; color: var(--muted); font-size: 11px; }
+    .score-remove { width: 30px; height: 30px; padding: 0; justify-content: center; color: var(--red); }
+    .score-add { height: 30px; justify-content: center; }
+    .grade-preview { padding: 12px; border-radius: 7px; background: #edf5ef; color: var(--navy); font-size: 11px; line-height: 1.6; }
+    .grade-preview strong { display: block; font: 700 16px "Manrope", sans-serif; }
+    .form-error { color: var(--red); min-height: 15px; font-size: 10px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+    .report-summary { line-height: 1.8; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #reportDialog[open], #reportDialog[open] * { visibility: visible !important; }
+      #reportDialog[open] { position: absolute; inset: 0; width: 100%; max-width: none; margin: 0; border: 0; box-shadow: none; overflow: visible; }
+      #reportDialog .dialog-head button, #reportDialog .dialog-actions { display: none; }
+    }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 82px minmax(0, 1fr); }
+      .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+      .brand-name, .nav-item span, .sidebar-footer { display: none; }
+      .nav-item { justify-content: center; padding: 0; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; z-index: 20; width: 100%; height: 64px; bottom: 0; top: auto; padding: 8px 10px; }
+      .brand, .sidebar-footer { display: none; }
+      .nav { padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+      .nav-item { height: 48px; }
+      .nav-item.active { box-shadow: inset 0 -3px 0 #e3c900; }
+      .main { padding-bottom: 64px; }
+      .topbar { height: 62px; padding: 0 18px; }
+      .search { display: none; }
+      .profile-text { display: none; }
+      .content { padding: 20px 18px 28px; }
+      .page-heading { display: block; }
+      .heading-actions { margin-top: 12px; flex-wrap: wrap; }
+      .grid-main, .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+      .stats { gap: 8px; }
+      .stat-card { min-width: 0; min-height: 100px; padding: 12px; gap: 8px; }
+      .stat-card .stat-icon { display: none; }
+      .stat-value { font-size: 22px; }
+      .card-head { gap: 8px; }
+      .card-head select { max-width: 45%; }
+      .table-card { overflow-x: auto; }
+      table { min-width: 600px; }
+      .info-grid { grid-template-columns: minmax(0, 1fr); }
+      .search { display: flex; width: min(400px, 52%); }
+      .topbar { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="login-brand">
+        <img class="brand-mark" src="plmun-seal.jpg" alt="PLMun city seal">
+        <div class="brand-name">Analytics<span>LEARNING PLATFORM</span></div>
+      </div>
+      <h1 id="loginTitle">Welcome back</h1>
+      <p class="login-intro">Sign in to access the Smart Learning Analytics dashboard.</p>
+      <form class="login-form" id="loginForm">
+        <div class="login-field">
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="name@plmun.edu">
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="login-error" id="loginError" role="alert" aria-live="polite"></div>
+        <button class="btn primary login-submit" type="submit">Sign in</button>
+      </form>
+      <div class="demo-credentials">
+        <strong>Demo account</strong><br>
+        Email: admin@plmun.edu<br>
+        Password: demo123
+      </div>
+      <p class="demo-warning">Demo authentication only. Credentials and session checks run in this browser; this does not secure real student data.</p>
+    </div>
+  </section>
+
+  <div class="app" id="appShell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="plmun-seal.jpg" alt="PLMun city seal">
+        <div class="brand-name">Analytics<span>LEARNING PLATFORM</span></div>
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="Students">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Students</span>
+        </button>
+        <button class="nav-item" data-page="Academic Records">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Academic Records</span>
+        </button>
+        <button class="nav-item" data-page="Predictions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg>
+          <span>Predictions</span>
+        </button>
+        <button class="nav-item" data-page="Reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+          <span>Reports</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="academic-year">Academic Year</div>
+        <div class="year-value">2024–2025 · 2nd Semester</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input type="search" id="searchInput" placeholder="Search students, IDs, or programs">
+        </label>
+        <div class="top-actions">
+          <button class="icon-button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+            <span class="dot"></span>
+          </button>
+          <button class="profile profile-button" id="logoutBtn" type="button" aria-label="Sign out" title="Sign out">
+            <div class="avatar">AD</div>
+            <div class="profile-text"><strong id="profileName">Administrator</strong><span>Administrator · Sign out</span></div>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-heading">
+          <div>
+            <h1 id="pageTitle">Academic Dashboard</h1>
+            <p id="pageSubtitle">Overview of student performance and academic risk indicators</p>
+          </div>
+          <div class="heading-actions">
+            <button class="btn" id="exportBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+              Export
+            </button>
+            <button class="btn primary" id="reportBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Generate Report
+            </button>
+          </div>
+        </div>
+
+        <div class="demo-note">Local demo data · saved in this browser only</div>
+        <div id="dashboardView" class="view">
+        <section class="stats" aria-label="Key statistics">
+          <article class="stat-card">
+            <div><div class="stat-label">Total Students</div><div class="stat-value" id="totalStudents">0</div><div class="stat-change">In this demo roster</div></div>
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></div>
+          </article>
+          <article class="stat-card">
+            <div><div class="stat-label">Average Numerical Grade</div><div class="stat-value" id="averageGpa">0.00</div><div class="stat-change">Lower is better</div></div>
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 16 4-5 4 3 5-7"/></svg></div>
+          </article>
+          <article class="stat-card">
+            <div><div class="stat-label">At-Risk Students</div><div class="stat-value" id="atRiskCount">0</div><div class="stat-change warn">Based on demo risk rules</div></div>
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+          </article>
+          <article class="stat-card">
+            <div><div class="stat-label">Average Attendance</div><div class="stat-value" id="averageAttendance">0%</div><div class="stat-change">Current roster average</div></div>
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          </article>
+        </section>
+
+        <section class="grid-main">
+          <article class="card">
+            <div class="card-head"><h2>Numerical Grade by Student</h2><span class="stat-label">Current local roster · first 6 · lower is better</span></div>
+            <div class="chart-wrap">
+              <div class="chart" id="chart">
+                <div class="y-labels"><span>5.00</span><span>4.00</span><span>3.00</span><span>2.00</span><span>1.00</span></div>
+                <div class="grid-lines"><span></span><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card distribution">
+            <div class="card-head"><h2>Student Distribution</h2><select id="programFilter" aria-label="Filter distribution by program"><option value="">All programs</option></select></div>
+            <div class="donut-area">
+              <div class="donut" id="distributionDonut"><div class="donut-center"><strong id="distributionTotal">0</strong><span>Students</span></div></div>
+            </div>
+            <div class="legend" id="distributionLegend">
+              <div class="legend-item"><span class="legend-dot" style="background:#00843d"></span>On Track · 0%</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#30338b"></span>Good · 0%</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#e3c900"></span>Watch · 0%</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#e51c2a"></span>At Risk · 0%</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="card table-card">
+            <div class="card-head"><h2>Students Requiring Attention</h2><button class="btn" id="viewAllBtn">View All</button></div>
+            <table>
+              <thead><tr><th>Student</th><th>Program</th><th>Numerical Grade</th><th>Risk Level</th></tr></thead>
+              <tbody id="studentRows">
+              </tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Recent Activity</h2><button class="icon-button" id="activityToggle" aria-label="Show all recent activity" title="Show all recent activity" style="width:28px;height:28px">•••</button></div>
+            <div class="activity">
+              <div id="activityRows"></div>
+            </div>
+          </article>
+        </section>
+        </div>
+
+        <section id="studentsView" class="view" hidden>
+          <article class="card table-card">
+            <div class="card-head"><h2>Student Roster</h2><button class="btn primary" id="addStudentBtn">Add Student</button></div>
+            <table>
+              <thead><tr><th>Student</th><th>Program</th><th>Numerical Grade</th><th>Attendance</th><th>Risk Level</th><th>Actions</th></tr></thead>
+              <tbody id="rosterRows"></tbody>
+            </table>
+            <div id="rosterEmpty" class="empty-state" hidden>No students match your search. Add a student to get started.</div>
+          </article>
+        </section>
+
+        <section id="recordsView" class="view" hidden>
+          <article class="card table-card">
+            <div class="card-head"><h2>Academic Records</h2><span class="stat-label">Numerical grades and attendance records from the local roster</span></div>
+            <table>
+              <thead><tr><th>Student ID</th><th>Student</th><th>Program</th><th>Quizzes<br>25%</th><th>Activities<br>15%</th><th>Performance Task<br>20%</th><th>Exam<br>25%</th><th>Attendance<br>15%</th><th>Weighted %</th><th>Numerical Grade</th><th>Risk</th></tr></thead>
+              <tbody id="recordRows"></tbody>
+            </table>
+          </article>
+          <article class="card plain-card">
+            <h2>Grade Computation</h2>
+            <p>Quiz and activity percentages = total earned points ÷ total possible points × 100. Exam percentage = earned exam points ÷ total possible exam points × 100. Final weighted percentage = (Quizzes × 25%) + (Activities × 15%) + (Performance Task × 20%) + (Exam × 25%) + (Attendance × 15%). The result is converted using the numerical-grade guide above.</p>
+          </article>
+        </section>
+
+        <section id="predictionsView" class="view" hidden>
+          <div class="info-grid">
+            <article class="card info-card"><span>High risk</span><strong id="predictionHigh">0</strong></article>
+            <article class="card info-card"><span>Watch list</span><strong id="predictionWatch">0</strong></article>
+            <article class="card info-card"><span>On track / good</span><strong id="predictionStable">0</strong></article>
+          </div>
+          <article class="card recommendation-card">
+            <div class="recommendation-heading">
+              <h2>AI Recommendations for Grade Improvement</h2>
+              <span class="ai-badge">AI-ASSISTED</span>
+            </div>
+            <div id="recommendationList" class="recommendation-list"></div>
+          </article>
+          <article class="card grade-guide">
+            <h2>Numerical Grade to Percentage Guide</h2>
+            <p class="grade-guide-description">Use this guide to understand each student's numerical grade. A lower numerical grade indicates a higher percentage.</p>
+            <table class="grade-guide-table">
+              <thead><tr><th>Numerical Grade</th><th>Percentage Equivalent</th></tr></thead>
+              <tbody>
+                <tr><td>1.00</td><td>97–100%</td></tr>
+                <tr><td>1.25</td><td>94–96%</td></tr>
+                <tr><td>1.50</td><td>91–93%</td></tr>
+                <tr><td>1.75</td><td>88–90%</td></tr>
+                <tr><td>2.00</td><td>85–87%</td></tr>
+                <tr><td>2.25</td><td>82–84%</td></tr>
+                <tr><td>2.50</td><td>79–81%</td></tr>
+                <tr><td>2.75</td><td>76–78%</td></tr>
+                <tr><td>3.00</td><td>75%</td></tr>
+                <tr><td>5.00</td><td>Below 75%</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card plain-card">
+            <h2>How this demo estimates risk</h2>
+            <p>This prototype uses the numerical-grade guide and attendance rules to generate recommendations, not a trained AI model or external AI service. High risk: grade 3.00 or 5.00, or attendance below 70%. Watch: grade 2.50 or 2.75, or attendance below 80%. Good: grade 2.00 or 2.25, or attendance below 90%. Grades of 1.75 or better are On Track. Use these indicators as a demonstration only, not as a decision about a real student.</p>
+          </article>
+          <article class="card table-card">
+            <div class="card-head"><h2>Risk Review</h2></div>
+            <table><thead><tr><th>Student</th><th>Program</th><th>Numerical Grade</th><th>Attendance</th><th>Risk Level</th></tr></thead><tbody id="predictionRows"></tbody></table>
+          </article>
+        </section>
+
+        <section id="reportsView" class="view" hidden>
+          <div class="info-grid">
+            <article class="card info-card"><span>Roster size</span><strong id="reportTotal">0</strong></article>
+            <article class="card info-card"><span>Average Numerical Grade</span><strong id="reportGpa">0.00</strong></article>
+            <article class="card info-card"><span>High-risk students</span><strong id="reportRisk">0</strong></article>
+          </div>
+          <article class="card plain-card">
+            <h2>Current local roster report</h2>
+            <p>The report uses only the demo records saved in this browser. Export downloads the roster as a CSV file. Generate Report opens a print-friendly summary you can save as PDF.</p>
+          </article>
+          <div class="heading-actions">
+            <button class="btn" id="resetDemoBtn">Reset Demo Data</button>
+            <button class="btn primary" id="reportViewBtn">Generate / Print Report</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="form-dialog" id="studentDialog">
+    <form id="studentForm">
+      <div class="dialog-head"><h2 id="dialogTitle">Add Student</h2><button class="icon-button" type="button" id="closeDialog" aria-label="Close">×</button></div>
+      <div class="dialog-body">
+        <div class="form-field"><label for="studentId">Student ID</label><input id="studentId" name="studentId" required maxlength="30" autocomplete="off"></div>
+        <div class="form-field"><label for="studentName">Full name</label><input id="studentName" name="studentName" required maxlength="80" autocomplete="name"></div>
+        <div class="form-field"><label for="studentProgram">Program</label><input id="studentProgram" name="studentProgram" required maxlength="80" placeholder="e.g. BS Information Technology"></div>
+        <div class="form-field">
+          <label>Grade components</label>
+          <div class="score-section">
+            <div class="score-section-head"><strong>Quizzes · 25%</strong><span>Enter each quiz as earned / total</span></div>
+            <div id="quizScoreRows"></div>
+            <button class="btn score-add" type="button" id="addQuizScore">+ Add Quiz</button>
+          </div>
+          <div class="form-field"><label for="studentPerformanceTask">Performance Task · 20%</label><input id="studentPerformanceTask" name="studentPerformanceTask" type="number" min="0" max="100" step="0.01" required></div>
+          <div class="score-section">
+            <div class="score-section-head"><strong>Activities · 15%</strong><span>Enter each activity as earned / total</span></div>
+            <div id="activityScoreRows"></div>
+            <button class="btn score-add" type="button" id="addActivityScore">+ Add Activity</button>
+          </div>
+          <div class="score-section">
+            <div class="score-section-head"><strong>Exam · 25%</strong><span>Example: 40 / 50</span></div>
+            <div class="score-row">
+              <input id="examEarned" name="examEarned" type="number" min="0" step="0.01" aria-label="Exam score earned" required>
+              <span>/</span>
+              <input id="examTotal" name="examTotal" type="number" min="0.01" step="0.01" aria-label="Exam total score" required>
+              <span></span>
+            </div>
+          </div>
+        </div>
+        <div class="grade-preview" id="gradePreview">Enter all components to calculate the final grade.</div>
+        <div class="form-field"><label for="studentAttendance">Attendance · 15% (0–100%)</label><input id="studentAttendance" name="studentAttendance" type="number" min="0" max="100" step="1" required></div>
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="dialog-actions"><button class="btn" type="button" id="cancelDialog">Cancel</button><button class="btn primary" type="submit">Save Student</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="form-dialog" id="reportDialog">
+    <div class="dialog-head"><h2>Roster Report</h2><button class="icon-button" type="button" id="closeReport" aria-label="Close">×</button></div>
+    <div class="dialog-body">
+      <div id="reportContent" class="report-summary"></div>
+      <div class="dialog-actions"><button class="btn" type="button" id="closeReportButton">Close</button><button class="btn primary" type="button" id="printReportBtn">Print / Save PDF</button></div>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "plmun-smart-learning-demo-v6";
+    const AUTH_KEY = "plmun-demo-session-v1";
+    const DEMO_LOGIN = { email: "admin@plmun.edu", password: "demo123", name: "Administrator" };
+    const loginScreen = document.getElementById("loginScreen");
+    const appShell = document.getElementById("appShell");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const loginPassword = document.getElementById("loginPassword");
+    const seedStudents = [
+      { id: "DEMO-001", name: "Sample Student 01", program: "BS Information Technology", quizzes: [{ earned: 19, total: 20 }, { earned: 28, total: 30 }], activities: [{ earned: 18, total: 20 }, { earned: 29, total: 30 }], performanceTask: 94, exam: { earned: 48, total: 50 }, gpa: 1.25, attendance: 96 },
+      { id: "DEMO-002", name: "Sample Student 02", program: "BS Business Administration", quizzes: [{ earned: 18, total: 20 }, { earned: 27, total: 30 }], activities: [{ earned: 17, total: 20 }, { earned: 27, total: 30 }], performanceTask: 88, exam: { earned: 44, total: 50 }, gpa: 1.75, attendance: 88 },
+      { id: "DEMO-003", name: "Sample Student 03", program: "BS Computer Science", quizzes: [{ earned: 16, total: 20 }, { earned: 24, total: 30 }], activities: [{ earned: 15, total: 20 }, { earned: 24, total: 30 }], performanceTask: 81, exam: { earned: 40, total: 50 }, gpa: 2.50, attendance: 78 },
+      { id: "DEMO-004", name: "Sample Student 04", program: "BS Public Administration", quizzes: [{ earned: 14, total: 20 }, { earned: 22, total: 30 }], activities: [{ earned: 12, total: 20 }, { earned: 21, total: 30 }], performanceTask: 74, exam: { earned: 35, total: 50 }, gpa: 5.00, attendance: 64 },
+      { id: "DEMO-005", name: "Sample Student 05", program: "BS Information Technology", quizzes: [{ earned: 15, total: 20 }, { earned: 23, total: 30 }], activities: [{ earned: 14, total: 20 }, { earned: 23, total: 30 }], performanceTask: 78, exam: { earned: 38, total: 50 }, gpa: 2.75, attendance: 84 },
+      { id: "DEMO-006", name: "Sample Student 06", program: "BS Computer Science", quizzes: [{ earned: 17, total: 20 }, { earned: 26, total: 30 }], activities: [{ earned: 16, total: 20 }, { earned: 26, total: 30 }], performanceTask: 87, exam: { earned: 43, total: 50 }, gpa: 2.00, attendance: 91 }
+    ];
+    const subtitles = {
+      "Dashboard": "Overview of the current demo roster and academic indicators",
+      "Students": "Add, search, update, and remove local demo student records",
+      "Academic Records": "Review numerical grades and attendance records from the local roster",
+      "Predictions": "Grade-guide-based risk estimates and improvement recommendations",
+      "Reports": "Export the local roster or print a summary report"
+    };
+    const views = {
+      "Dashboard": document.getElementById("dashboardView"),
+      "Students": document.getElementById("studentsView"),
+      "Academic Records": document.getElementById("recordsView"),
+      "Predictions": document.getElementById("predictionsView"),
+      "Reports": document.getElementById("reportsView")
+    };
+    const navItems = Array.from(document.querySelectorAll(".nav-item"));
+    const title = document.getElementById("pageTitle");
+    const subtitle = document.getElementById("pageSubtitle");
+    const searchInput = document.getElementById("searchInput");
+    const studentDialog = document.getElementById("studentDialog");
+    const studentForm = document.getElementById("studentForm");
+    const reportDialog = document.getElementById("reportDialog");
+    const programFilter = document.getElementById("programFilter");
+    let activePage = "Dashboard";
+    let editingId = null;
+    let showAllActivity = false;
+    let quizScores = [{ earned: "", total: "" }];
+    let activityScores = [{ earned: "", total: "" }];
+    let state;
+    let storageWarning = "";
+
+    function loadState() {
+      let saved;
+      try {
+        saved = localStorage.getItem(STORAGE_KEY);
+      } catch (error) {
+        storageWarning = "Browser storage is unavailable. Changes will not persist after closing this page.";
+        return { students: seedStudents.map(student => ({ ...student })), activity: [] };
+      }
+      if (!saved) return { students: seedStudents.map(student => ({ ...student })), activity: [] };
+      const parsed = JSON.parse(saved);
+      if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.activity)
+        || !parsed.students.every(isValidStudent)) {
+        throw new Error("Saved demo data has an unexpected format. Use Reset Demo Data to restore it.");
+      }
+      parsed.students = parsed.students.map(student => ({
+        ...student,
+        gpa: getNumericalGrade(getWeightedPercentage(student))
+      }));
+      return parsed;
+    }
+
+    function isValidScoreList(scores) {
+      return Array.isArray(scores) && scores.length > 0 && scores.every(score =>
+        score && Number.isFinite(Number(score.earned)) && Number.isFinite(Number(score.total))
+        && Number(score.earned) >= 0 && Number(score.total) > 0
+        && Number(score.earned) <= Number(score.total));
+    }
+
+    function isValidStudent(student) {
+      return student && typeof student.id === "string" && typeof student.name === "string"
+        && typeof student.program === "string" && isValidScoreList(student.quizzes)
+        && isValidScoreList(student.activities) && isValidScoreList([student.exam])
+        && Number.isFinite(Number(student.performanceTask)) && Number(student.performanceTask) >= 0
+        && Number(student.performanceTask) <= 100
+        && Number.isFinite(Number(student.attendance)) && Number(student.attendance) >= 0
+        && Number(student.attendance) <= 100;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (error) {
+        notify("Could not save changes in this browser. Check storage availability and try again.");
+        return false;
+      }
+    }
+
+    function notify(message) {
+      let toast = document.getElementById("toast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toast";
+        toast.setAttribute("role", "status");
+        toast.style.cssText = "position:fixed;right:20px;bottom:20px;z-index:50;background:#12432d;color:white;padding:12px 16px;border-radius:7px;font-size:12px;box-shadow:0 6px 24px #12432d33";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    function showDashboard() {
+      loginScreen.hidden = true;
+      appShell.hidden = false;
+      document.getElementById("profileName").textContent = DEMO_LOGIN.name;
+      document.getElementById("loginError").textContent = "";
+      loginForm.reset();
+    }
+
+    function showLogin() {
+      appShell.hidden = true;
+      loginScreen.hidden = false;
+      loginForm.reset();
+      loginPassword.type = "password";
+      document.getElementById("passwordToggle").textContent = "Show";
+      document.getElementById("passwordToggle").setAttribute("aria-label", "Show password");
+      document.getElementById("loginEmail").focus();
+    }
+
+    function restoreLoginSession() {
+      try {
+        const saved = sessionStorage.getItem(AUTH_KEY);
+        const session = saved ? JSON.parse(saved) : null;
+        if (session && session.email === DEMO_LOGIN.email) {
+          showDashboard();
+          return;
+        }
+      } catch (error) {
+        loginError.textContent = "Could not restore the browser session. Please sign in again.";
+      }
+      loginScreen.hidden = false;
+      appShell.hidden = true;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function getRisk(student) {
+      if (student.gpa >= 3 || student.attendance < 70) return { label: "High Risk", className: "critical" };
+      if (student.gpa >= 2.5 || student.attendance < 80) return { label: "Watch", className: "watch" };
+      if (student.gpa >= 2 || student.attendance < 90) return { label: "Good", className: "high" };
+      return { label: "On Track", className: "high" };
+    }
+
+    function getPercentageEquivalent(grade) {
+      if (grade === 1) return "97–100%";
+      if (grade === 1.25) return "94–96%";
+      if (grade === 1.5) return "91–93%";
+      if (grade === 1.75) return "88–90%";
+      if (grade === 2) return "85–87%";
+      if (grade === 2.25) return "82–84%";
+      if (grade === 2.5) return "79–81%";
+      if (grade === 2.75) return "76–78%";
+      if (grade === 3) return "75%";
+      return "Below 75%";
+    }
+
+    function getScorePercentage(score) {
+      return Number(score.total) > 0 ? Number(score.earned) / Number(score.total) * 100 : 0;
+    }
+
+    function getWeightedPercentage(student) {
+      return getScorePercentageList(student.quizzes) * .25
+        + getScorePercentageList(student.activities) * .15
+        + Number(student.performanceTask) * .20
+        + getScorePercentage(student.exam) * .25
+        + Number(student.attendance) * .15;
+    }
+
+    function getScorePercentageList(scores) {
+      const earned = scores.reduce((sum, score) => sum + Number(score.earned), 0);
+      const total = scores.reduce((sum, score) => sum + Number(score.total), 0);
+      return total > 0 ? earned / total * 100 : 0;
+    }
+
+    function getNumericalGrade(percentage) {
+      if (percentage >= 97) return 1;
+      if (percentage >= 94) return 1.25;
+      if (percentage >= 91) return 1.5;
+      if (percentage >= 88) return 1.75;
+      if (percentage >= 85) return 2;
+      if (percentage >= 82) return 2.25;
+      if (percentage >= 79) return 2.5;
+      if (percentage >= 76) return 2.75;
+      if (percentage >= 75) return 3;
+      return 5;
+    }
+
+    function getGradeRecommendation(student) {
+      const actions = [];
+      if (student.gpa >= 5) {
+        actions.push("meet with an academic adviser and create a weekly recovery plan targeting a grade of 3.00 or better");
+      } else if (student.gpa >= 3) {
+        actions.push("prioritize core subjects and aim to improve from 3.00 to 2.75");
+      } else if (student.gpa >= 2.75) {
+        actions.push("review difficult lessons early and aim to improve from 2.75 to 2.50");
+      } else if (student.gpa >= 2.5) {
+        actions.push("use focused tutoring and aim to improve from 2.50 to 2.25");
+      } else if (student.gpa >= 2.25) {
+        actions.push("strengthen study consistency and aim to improve from 2.25 to 2.00");
+      } else if (student.gpa >= 2) {
+        actions.push("set a target grade of 1.75 and maintain regular subject review");
+      } else {
+        actions.push("maintain strong study habits and challenge yourself to reach 1.50 or better");
+      }
+
+      if (student.attendance < 70) {
+        actions.push("prioritize regular class attendance and contact instructors about missed lessons");
+      } else if (student.attendance < 80) {
+        actions.push("aim for at least 80% attendance and avoid unnecessary absences");
+      } else if (student.attendance < 90) {
+        actions.push("raise attendance to 90% to support better class participation and retention");
+      } else {
+        actions.push("keep attendance above 90% and continue participating actively");
+      }
+
+      const risk = getRisk(student);
+      const priority = risk.label === "High Risk" ? "Immediate action recommended" :
+        risk.label === "Watch" ? "Focused improvement recommended" :
+        "Maintain and strengthen performance";
+      return { message: actions.join(". ") + ".", priority, className: risk.className };
+    }
+
+    function studentRow(student, actions, includeAttendance = true) {
+      const risk = getRisk(student);
+      const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+      return `<tr>
+        <td><div class="student"><div class="mini-avatar">${escapeHtml(initials)}</div><div><strong>${escapeHtml(student.name)}</strong><span>${escapeHtml(student.id)}</span></div></div></td>
+        <td>${escapeHtml(student.program)}</td><td>${Number(student.gpa).toFixed(2)}</td>${includeAttendance ? `<td>${Number(student.attendance)}%</td>` : ""}
+        <td><span class="status ${risk.className}">${risk.label}</span></td>
+        ${actions ? `<td><div class="table-actions"><button class="small-btn" data-edit="${escapeHtml(student.id)}">Edit</button><button class="small-btn delete" data-delete="${escapeHtml(student.id)}">Delete</button></div></td>` : ""}
+      </tr>`;
+    }
+
+    function renderRows() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = state.students.filter(student => Object.values(student).some(value => String(value).toLowerCase().includes(query)));
+      const riskStudents = filtered.filter(student => ["High Risk", "Watch"].includes(getRisk(student).label));
+      const dashboardRows = document.getElementById("studentRows");
+      dashboardRows.innerHTML = riskStudents.length
+        ? riskStudents.slice(0, 5).map(student => studentRow(student, false, false)).join("")
+        : `<tr><td colspan="4" class="empty-state">No students requiring attention match this search.</td></tr>`;
+      document.getElementById("rosterRows").innerHTML = filtered.map(student => studentRow(student, true)).join("");
+      document.getElementById("recordRows").innerHTML = filtered.map(student => `
+        <tr><td>${escapeHtml(student.id)}</td><td>${escapeHtml(student.name)}</td><td>${escapeHtml(student.program)}</td>
+        <td>${getScorePercentageList(student.quizzes).toFixed(2)}%</td><td>${getScorePercentageList(student.activities).toFixed(2)}%</td>
+        <td>${Number(student.performanceTask).toFixed(2)}%</td><td>${getScorePercentage(student.exam).toFixed(2)}%</td>
+        <td>${Number(student.attendance)}%</td><td>${getWeightedPercentage(student).toFixed(2)}%</td>
+        <td>${Number(student.gpa).toFixed(2)}</td><td><span class="status ${getRisk(student).className}">${getRisk(student).label}</span></td></tr>`).join("");
+      document.getElementById("predictionRows").innerHTML = filtered.map(student => studentRow(student, false)).join("");
+      document.getElementById("recommendationList").innerHTML = filtered.length
+        ? filtered.map(student => {
+            const recommendation = getGradeRecommendation(student);
+            const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+            return `<div class="recommendation-item">
+              <div class="recommendation-avatar">${escapeHtml(initials)}</div>
+              <div class="recommendation-copy">
+                <strong>${escapeHtml(student.name)} · Grade ${Number(student.gpa).toFixed(2)} (${getPercentageEquivalent(student.gpa)}) · ${Number(student.attendance)}% attendance</strong>
+                <p>${escapeHtml(recommendation.message)}</p>
+                <span class="priority ${recommendation.className}">${recommendation.priority}</span>
+              </div>
+            </div>`;
+          }).join("")
+        : `<div class="empty-state">No recommendations match your search.</div>`;
+      document.getElementById("rosterEmpty").hidden = filtered.length !== 0;
+      document.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => openStudentDialog(button.dataset.edit)));
+      document.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteStudent(button.dataset.delete)));
+    }
+
+    function renderDashboard() {
+      const count = state.students.length;
+      const average = count ? state.students.reduce((total, student) => total + Number(student.gpa), 0) / count : 0;
+      const attendance = count ? state.students.reduce((total, student) => total + Number(student.attendance), 0) / count : 0;
+      const risks = state.students.map(getRisk);
+      const high = risks.filter(risk => risk.label === "High Risk").length;
+      const watch = risks.filter(risk => risk.label === "Watch").length;
+      const good = risks.filter(risk => risk.label === "Good").length;
+      const onTrack = risks.filter(risk => risk.label === "On Track").length;
+      document.getElementById("totalStudents").textContent = count.toLocaleString();
+      document.getElementById("averageGpa").textContent = average.toFixed(2);
+      document.getElementById("atRiskCount").textContent = high;
+      document.getElementById("averageAttendance").textContent = `${attendance.toFixed(0)}%`;
+      document.getElementById("predictionHigh").textContent = high;
+      document.getElementById("predictionWatch").textContent = watch;
+      document.getElementById("predictionStable").textContent = good + onTrack;
+      document.getElementById("reportTotal").textContent = count.toLocaleString();
+      document.getElementById("reportGpa").textContent = average.toFixed(2);
+      document.getElementById("reportRisk").textContent = high;
+      const colors = ["#00843d", "#30338b", "#e3c900", "#e51c2a"];
+      const labels = ["On Track", "Good", "Watch", "At Risk"];
+      const chart = document.getElementById("chart");
+      chart.querySelectorAll(".bar-group, .chart-empty").forEach(element => element.remove());
+      const chartStudents = state.students.slice(0, 6);
+      if (!chartStudents.length) {
+        const empty = document.createElement("div");
+        empty.className = "chart-empty";
+        empty.textContent = "Add students to see numerical grades.";
+        empty.style.cssText = "grid-column:2 / -1;align-self:center;color:#7b8997;font-size:12px";
+        chart.appendChild(empty);
+      }
+      chartStudents.forEach(student => {
+        const group = document.createElement("div");
+        group.className = "bar-group";
+        const bar = document.createElement("div");
+        bar.className = "bar passed";
+        bar.style.height = `${Math.max(0, Math.min(100, (5 - Number(student.gpa)) / 4 * 100))}%`;
+        bar.title = `${student.name}: ${Number(student.gpa).toFixed(2)} (${getPercentageEquivalent(student.gpa)})`;
+        const label = document.createElement("span");
+        label.className = "month";
+        label.textContent = student.id.slice(-3);
+        group.append(bar, label);
+        chart.appendChild(group);
+      });
+      document.getElementById("activityRows").innerHTML = state.activity.slice(0, showAllActivity ? 8 : 4).map(activity =>
+        `<div class="activity-row"><div class="activity-icon">•</div><div class="activity-copy"><strong>${escapeHtml(activity.action)}</strong><span>${escapeHtml(activity.detail)}</span></div><div class="activity-time">${escapeHtml(activity.time)}</div></div>`).join("")
+        || `<div class="empty-state">Your recent changes will appear here.</div>`;
+      const currentProgram = programFilter.value;
+      const programs = Array.from(new Set(state.students.map(student => student.program))).sort();
+      programFilter.innerHTML = '<option value="">All programs</option>' + programs.map(program =>
+        `<option value="${escapeHtml(program)}">${escapeHtml(program)}</option>`).join("");
+      programFilter.value = programs.includes(currentProgram) ? currentProgram : "";
+      const distributionStudents = currentProgram ? state.students.filter(student => student.program === currentProgram) : state.students;
+      const distributionRisks = distributionStudents.map(getRisk);
+      const distributionCount = distributionStudents.length;
+      const distributionCounts = [
+        distributionRisks.filter(risk => risk.label === "On Track").length,
+        distributionRisks.filter(risk => risk.label === "Good").length,
+        distributionRisks.filter(risk => risk.label === "Watch").length,
+        distributionRisks.filter(risk => risk.label === "High Risk").length
+      ];
+      const distributionParts = distributionCount ? distributionCounts.map(value => value / distributionCount * 100) : [0, 0, 0, 0];
+      let distributionPoint = 0;
+      const distributionGradient = distributionParts.map((part, index) => {
+        const start = distributionPoint;
+        distributionPoint += part;
+        return `${colors[index]} ${start}% ${distributionPoint}%`;
+      });
+      document.getElementById("distributionTotal").textContent = distributionCount.toLocaleString();
+      document.getElementById("distributionDonut").style.background = distributionCount
+        ? `conic-gradient(${distributionGradient.join(",")})`
+        : "conic-gradient(#e8edf1 0% 100%)";
+      document.getElementById("distributionLegend").innerHTML = labels.map((label, index) =>
+        `<div class="legend-item"><span class="legend-dot" style="background:${colors[index]}"></span>${label} · ${Math.round(distributionParts[index])}%</div>`).join("");
+    }
+
+    function render() {
+      renderDashboard();
+      renderRows();
+    }
+
+    function addActivity(action, detail) {
+      state.activity.unshift({ action, detail, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      state.activity = state.activity.slice(0, 8);
+    }
+
+    function setPage(page) {
+      activePage = page;
+      navItems.forEach(item => item.classList.toggle("active", item.dataset.page === page));
+      Object.entries(views).forEach(([name, view]) => { view.hidden = name !== page; });
+      title.textContent = page === "Dashboard" ? "Academic Dashboard" : page;
+      subtitle.textContent = subtitles[page];
+      document.getElementById("reportBtn").innerHTML = page === "Students"
+        ? "Add Student"
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Generate Report';
+    }
+
+    function openStudentDialog(id) {
+      editingId = id || null;
+      studentForm.reset();
+      quizScores = [{ earned: "", total: "" }];
+      activityScores = [{ earned: "", total: "" }];
+      document.getElementById("formError").textContent = "";
+      document.getElementById("dialogTitle").textContent = editingId ? "Edit Student" : "Add Student";
+      if (editingId) {
+        const student = state.students.find(record => record.id === editingId);
+        if (!student) return notify("That student record no longer exists.");
+        document.getElementById("studentId").value = student.id;
+        document.getElementById("studentId").readOnly = true;
+        document.getElementById("studentName").value = student.name;
+        document.getElementById("studentProgram").value = student.program;
+        quizScores = student.quizzes.map(score => ({ ...score }));
+        activityScores = student.activities.map(score => ({ ...score }));
+        document.getElementById("studentPerformanceTask").value = student.performanceTask;
+        document.getElementById("examEarned").value = student.exam.earned;
+        document.getElementById("examTotal").value = student.exam.total;
+        document.getElementById("studentAttendance").value = student.attendance;
+      } else {
+        document.getElementById("studentId").readOnly = false;
+      }
+      renderScoreRows("quiz", quizScores, "quizScoreRows", "Quiz");
+      renderScoreRows("activity", activityScores, "activityScoreRows", "Activity");
+      updateGradePreview();
+      studentDialog.showModal();
+      document.getElementById("studentId").focus();
+    }
+
+    function updateGradePreview() {
+      const quizValues = getScoreInputValues("quiz");
+      const activityValues = getScoreInputValues("activity");
+      const examEarned = Number(document.getElementById("examEarned").value);
+      const examTotal = Number(document.getElementById("examTotal").value);
+      const performanceTask = Number(document.getElementById("studentPerformanceTask").value);
+      const attendance = Number(document.getElementById("studentAttendance").value);
+      const preview = document.getElementById("gradePreview");
+      if (!quizValues.length || quizValues.some(score => score.earned === "" || score.total === "")
+        || document.getElementById("studentPerformanceTask").value.trim() === ""
+        || !activityValues.length || activityValues.some(score => score.earned === "" || score.total === "")
+        || document.getElementById("examEarned").value.trim() === "" || document.getElementById("examTotal").value.trim() === ""
+        || document.getElementById("studentAttendance").value.trim() === ""
+        || [performanceTask, attendance, examEarned, examTotal].some(value => !Number.isFinite(value))
+        || [performanceTask, attendance].some(value => value < 0 || value > 100)
+        || quizValues.some(score => score.earned < 0 || score.total <= 0 || score.earned > score.total)
+        || activityValues.some(score => score.earned < 0 || score.total <= 0 || score.earned > score.total)
+        || examEarned < 0 || examTotal <= 0 || examEarned > examTotal) {
+        preview.textContent = "Complete every score. Earned scores cannot exceed their totals.";
+        return;
+      }
+      const quizPercentage = getScorePercentageList(quizValues);
+      const activityPercentage = getScorePercentageList(activityValues);
+      const examPercentage = examEarned / examTotal * 100;
+      const percentage = quizPercentage * .25
+        + activityPercentage * .15
+        + performanceTask * .20
+        + examPercentage * .25
+        + attendance * .15;
+      const grade = getNumericalGrade(percentage);
+      preview.innerHTML = `<strong>${percentage.toFixed(2)}% · Numerical Grade ${grade.toFixed(2)}</strong>Quizzes ${quizPercentage.toFixed(2)}% · Activities ${activityPercentage.toFixed(2)}% · Exam ${examPercentage.toFixed(2)}%`;
+    }
+
+    function getScoreInputValues(type) {
+      return Array.from(document.querySelectorAll(`.${type}-score-row`)).map(row => ({
+        earned: row.querySelector("[data-earned]").value === "" ? "" : Number(row.querySelector("[data-earned]").value),
+        total: row.querySelector("[data-total]").value === "" ? "" : Number(row.querySelector("[data-total]").value)
+      }));
+    }
+
+    function renderScoreRows(type, scores, containerId, label) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = scores.map((score, index) => `
+        <div class="score-row ${type}-score-row">
+          <input type="number" min="0" step="0.01" data-earned value="${score.earned}" aria-label="${label} ${index + 1} score earned" required>
+          <span>/</span>
+          <input type="number" min="0.01" step="0.01" data-total value="${score.total}" aria-label="${label} ${index + 1} total score" required>
+          <button class="btn score-remove" type="button" data-remove-${type}="${index}" aria-label="Remove ${label.toLowerCase()} ${index + 1}" ${scores.length === 1 ? "disabled" : ""}>×</button>
+        </div>`).join("");
+      container.querySelectorAll("[data-earned], [data-total]").forEach(input => input.addEventListener("input", updateGradePreview));
+      container.querySelectorAll(`[data-remove-${type}]`).forEach(button => button.addEventListener("click", () => {
+        const currentScores = getScoreInputValues(type);
+        currentScores.splice(Number(button.dataset[`remove${type.charAt(0).toUpperCase() + type.slice(1)}`]), 1);
+        if (type === "quiz") quizScores = currentScores;
+        else activityScores = currentScores;
+        renderScoreRows(type, currentScores, containerId, label);
+        updateGradePreview();
+      }));
+    }
+
+    function deleteStudent(id) {
+      const student = state.students.find(record => record.id === id);
+      if (!student || !window.confirm(`Delete ${student.name} (${student.id})?`)) return;
+      state.students = state.students.filter(record => record.id !== id);
+      addActivity("Student record deleted", student.id);
+      const saved = saveState();
+      render();
+      if (saved) notify("Student record deleted.");
+    }
+
+    function exportCsv() {
+      const columns = ["Student ID", "Name", "Program", "Quizzes (earned/total)", "Quizzes Percentage", "Activities (earned/total)", "Activities Percentage", "Performance Task", "Exam (earned/total)", "Exam Percentage", "Attendance", "Weighted Percentage", "Numerical Grade", "Percentage Equivalent", "Risk Level"];
+      const rows = state.students.map(student => [
+        student.id, student.name, student.program,
+        student.quizzes.map(score => `${score.earned}/${score.total}`).join("; "),
+        `${getScorePercentageList(student.quizzes).toFixed(2)}%`,
+        student.activities.map(score => `${score.earned}/${score.total}`).join("; "),
+        `${getScorePercentageList(student.activities).toFixed(2)}%`,
+        `${Number(student.performanceTask).toFixed(2)}%`,
+        `${student.exam.earned}/${student.exam.total}`, `${getScorePercentage(student.exam).toFixed(2)}%`,
+        `${Number(student.attendance)}%`,
+        `${getWeightedPercentage(student).toFixed(2)}%`, Number(student.gpa).toFixed(2), getPercentageEquivalent(student.gpa),
+        getRisk(student).label
+      ]);
+      const csvCell = value => `"${String(value).replace(/"/g, '""')}"`;
+      const csv = [columns, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `plmun-demo-roster-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify("Roster CSV downloaded.");
+    }
+
+    function openReport() {
+      const count = state.students.length;
+      const average = count ? state.students.reduce((sum, student) => sum + Number(student.gpa), 0) / count : 0;
+      const high = state.students.filter(student => getRisk(student).label === "High Risk").length;
+      document.getElementById("reportContent").innerHTML = `
+        <p><strong>PLMun Smart Learning Analytics — Demo Roster</strong></p>
+        <p>Generated: ${new Date().toLocaleString()}</p>
+        <p>Roster size: <strong>${count}</strong><br>Average Numerical Grade: <strong>${average.toFixed(2)}</strong><br>High-risk records: <strong>${high}</strong></p>
+        <p>This local demonstration uses the numerical-grade guide and attendance thresholds. It is not a validated predictive model.</p>`;
+      reportDialog.showModal();
+    }
+
+    navItems.forEach(item => item.addEventListener("click", () => setPage(item.dataset.page)));
+    document.getElementById("viewAllBtn").addEventListener("click", () => setPage("Students"));
+    document.getElementById("addStudentBtn").addEventListener("click", () => openStudentDialog());
+    document.getElementById("reportBtn").addEventListener("click", () => activePage === "Students" ? openStudentDialog() : openReport());
+    document.getElementById("reportViewBtn").addEventListener("click", openReport);
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+    document.getElementById("closeDialog").addEventListener("click", () => studentDialog.close());
+    document.getElementById("cancelDialog").addEventListener("click", () => studentDialog.close());
+    document.getElementById("closeReport").addEventListener("click", () => reportDialog.close());
+    document.getElementById("closeReportButton").addEventListener("click", () => reportDialog.close());
+    document.getElementById("printReportBtn").addEventListener("click", () => window.print());
+    document.getElementById("passwordToggle").addEventListener("click", event => {
+      const showing = loginPassword.type === "password";
+      loginPassword.type = showing ? "text" : "password";
+      event.currentTarget.textContent = showing ? "Hide" : "Show";
+      event.currentTarget.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+    });
+    loginForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = loginPassword.value;
+      if (email !== DEMO_LOGIN.email || password !== DEMO_LOGIN.password) {
+        loginError.textContent = "Email or password is incorrect.";
+        return;
+      }
+      try {
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify({ email: DEMO_LOGIN.email }));
+        showDashboard();
+      } catch (error) {
+        loginError.textContent = "This browser cannot keep a sign-in session. Enable session storage and try again.";
+      }
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      try {
+        sessionStorage.removeItem(AUTH_KEY);
+        loginError.textContent = "";
+        showLogin();
+      } catch (error) {
+        loginError.textContent = "Could not clear the browser session. Close this tab to end the demo session.";
+        appShell.hidden = true;
+        loginScreen.hidden = false;
+      }
+    });
+    document.querySelector(".icon-button[aria-label='Notifications']").addEventListener("click", () => {
+      const latest = state.activity[0];
+      notify(latest ? `${state.activity.length} recent update${state.activity.length === 1 ? "" : "s"}. Latest: ${latest.action}` : "No recent student record updates.");
+    });
+    document.getElementById("activityToggle").addEventListener("click", event => {
+      showAllActivity = !showAllActivity;
+      const label = showAllActivity ? "Show fewer recent activity items" : "Show all recent activity";
+      event.currentTarget.setAttribute("aria-label", label);
+      event.currentTarget.title = label;
+      renderDashboard();
+    });
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      if (!window.confirm("Replace your saved roster with the original demo records?")) return;
+      state = { students: seedStudents.map(student => ({ ...student })), activity: [] };
+      const saved = saveState();
+      render();
+      if (saved) notify("Demo data restored.");
+    });
+    searchInput.addEventListener("input", renderRows);
+    programFilter.addEventListener("change", renderDashboard);
+    ["studentPerformanceTask", "examEarned", "examTotal", "studentAttendance"].forEach(id =>
+      document.getElementById(id).addEventListener("input", updateGradePreview));
+    document.getElementById("addQuizScore").addEventListener("click", () => {
+      quizScores = getScoreInputValues("quiz");
+      quizScores.push({ earned: "", total: "" });
+      renderScoreRows("quiz", quizScores, "quizScoreRows", "Quiz");
+      updateGradePreview();
+    });
+    document.getElementById("addActivityScore").addEventListener("click", () => {
+      activityScores = getScoreInputValues("activity");
+      activityScores.push({ earned: "", total: "" });
+      renderScoreRows("activity", activityScores, "activityScoreRows", "Activity");
+      updateGradePreview();
+    });
+
+    studentForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const id = document.getElementById("studentId").value.trim();
+      const name = document.getElementById("studentName").value.trim();
+      const program = document.getElementById("studentProgram").value.trim();
+      const quizzes = getScoreInputValues("quiz");
+      const activities = getScoreInputValues("activity");
+      const performanceTask = Number(document.getElementById("studentPerformanceTask").value);
+      const exam = {
+        earned: Number(document.getElementById("examEarned").value),
+        total: Number(document.getElementById("examTotal").value)
+      };
+      const attendance = Number(document.getElementById("studentAttendance").value);
+      const weightedPercentage = getScorePercentageList(quizzes) * .25
+        + getScorePercentageList(activities) * .15
+        + performanceTask * .20
+        + getScorePercentage(exam) * .25
+        + attendance * .15;
+      const gpa = getNumericalGrade(weightedPercentage);
+      const duplicate = state.students.some(student => student.id.toLowerCase() === id.toLowerCase() && student.id !== editingId);
+      if (!id || !name || !program
+        || ["studentPerformanceTask", "examEarned", "examTotal", "studentAttendance"].some(id => document.getElementById(id).value.trim() === "")
+        || !quizzes.length || quizzes.some(score => score.earned === "" || score.total === "")
+        || !activities.length || activities.some(score => score.earned === "" || score.total === "")
+        || !Number.isFinite(performanceTask) || performanceTask < 0 || performanceTask > 100
+        || quizzes.some(score => !Number.isFinite(score.earned) || !Number.isFinite(score.total)
+          || score.earned < 0 || score.total <= 0 || score.earned > score.total)
+        || activities.some(score => !Number.isFinite(score.earned) || !Number.isFinite(score.total)
+          || score.earned < 0 || score.total <= 0 || score.earned > score.total)
+        || !Number.isFinite(exam.earned) || !Number.isFinite(exam.total)
+        || exam.earned < 0 || exam.total <= 0 || exam.earned > exam.total
+        || !Number.isFinite(attendance) || attendance < 0 || attendance > 100) {
+        document.getElementById("formError").textContent = "Enter valid scores. Earned points cannot exceed the total, and percentages must be 0–100%.";
+        return;
+      }
+      if (duplicate) {
+        document.getElementById("formError").textContent = "That student ID is already in the roster.";
+        return;
+      }
+      const student = { id, name, program, quizzes, activities, performanceTask, exam, gpa, attendance };
+      if (editingId) {
+        state.students = state.students.map(record => record.id === editingId ? student : record);
+        addActivity("Student record updated", `${student.name} · ${student.id}`);
+      } else {
+        state.students.push(student);
+        addActivity("Student record added", `${student.name} · ${student.id}`);
+      }
+      const saved = saveState();
+      studentDialog.close();
+      render();
+      if (saved) notify(editingId ? "Student record updated." : "Student added to the roster.");
+    });
+
+    try {
+      state = loadState();
+      render();
+      if (storageWarning) notify(storageWarning);
+    } catch (error) {
+      state = { students: seedStudents.map(student => ({ ...student })), activity: [] };
+      render();
+      document.getElementById("totalStudents").textContent = "!";
+      notify(error.message || "Could not load saved demo data.");
+    }
+    restoreLoginSession();
+  </script>
+</body>
+</html>
